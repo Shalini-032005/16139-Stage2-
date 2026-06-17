@@ -6,19 +6,16 @@ const NOTIFICATIONS_URL =
 export async function fetchNotifications(
   page = 1,
   limit = 10,
-  notificationType = ""
+  notificationType = "All"
 ) {
   const token = await getAccessToken();
 
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({
+    page,
+    limit,
+  });
 
-  params.append("page", page);
-  params.append("limit", limit);
-
-  if (
-    notificationType &&
-    notificationType !== "All"
-  ) {
+  if (notificationType !== "All") {
     params.append(
       "notification_type",
       notificationType
@@ -26,7 +23,7 @@ export async function fetchNotifications(
   }
 
   const response = await fetch(
-    `${NOTIFICATIONS_URL}?${params.toString()}`,
+    `${NOTIFICATIONS_URL}?${params}`,
     {
       headers: {
         Authorization: `Bearer ${token}`,

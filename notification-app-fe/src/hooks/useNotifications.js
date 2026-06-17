@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { fetchNotifications } from "../api/notifications";
+import { log } from "../api/logger";
 
-export function useNotifications() {
+export function useNotifications(filter = "All") {
   const [notifications, setNotifications] = useState([]);
-  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -14,11 +14,28 @@ export function useNotifications() {
 
         const data = await fetchNotifications();
 
-        setNotifications(data.notifications ?? []);
-        setTotal(data.total ?? 0);
+        let result = data.notifications || [];
+
+        if (filter !== "All") {
+          result = result.filter(
+            (n) => n.Type === filter
+          );
+        }
+
+        setNotifications(result);
+
+        log(
+          "info",
+          `Loaded ${result.length} notifications`
+        );
 
         setError(null);
       } catch (err) {
+        log(
+          "error",
+          err.message
+        );
+
         setError(err.message);
       } finally {
         setLoading(false);
@@ -26,14 +43,11 @@ export function useNotifications() {
     };
 
     load();
-  }, []);
-
-  const totalPages = Math.ceil(total / 10);
+  }, [filter]);
 
   return {
     notifications,
-    total,
-    totalPages,
+    totalPages: 1,
     loading,
     error,
   };
